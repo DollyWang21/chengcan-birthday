@@ -1830,14 +1830,6 @@ function hideCard() {
     giftEl.addEventListener("click", () => {
       Sound.unlock();
       if (!gateEl || gateEl.hidden) return;
-      if (!unlocked) {
-        toast("礼物将会在 11 月 17 号 00:00 准时送达。", 3800);
-        Sound.gift();
-        giftEl.classList.remove("shake");
-        void giftEl.offsetWidth;
-        giftEl.classList.add("shake");
-        return;
-      }
       gateTaps += 1;
       Sound.gift();
       giftEl.classList.remove("shake");
@@ -1848,33 +1840,11 @@ function hideCard() {
   }
 
   function startGate() {
-    if (!gateEl) return false;
-    if (skipGate) {
-      gateEl.hidden = true;
-      const ph = $("#phone");
-      if (ph) ph.classList.remove("intro");
-      if (homeFlame) homeFlame.classList.add("on");
-      return false;
-    }
-    gateEl.hidden = false;
-    // 开屏期间就让里面保持全暗，淡出时不会先亮一下
+    if (gateEl) gateEl.hidden = true;
     const ph = $("#phone");
-    if (ph) ph.classList.add("intro");
-    if (gateHint) gateHint.textContent = unlocked ? "连点三下，打开礼物" : "礼物将会在 11 月 17 号 00:00 准时送达";
-    return true;
-  }
-
-  // Keep checking the clock while the page stays open, so the gate flips at unlock time without a reload.
-  function syncUnlock() {
-    if (unlocked || forceLock || !gateEl || gateEl.hidden) return;
-    const left = UNLOCK_AT - Date.now();
-    if (left > 0) {
-      setTimeout(syncUnlock, Math.min(left + 30, 1000));
-      return;
-    }
-    unlocked = true;
-    if (gateHint) gateHint.textContent = "连点三下，打开礼物";
-    toast("礼物送达了，连点三下打开吧。", 5200);
+    if (ph) ph.classList.remove("intro");
+    if (homeFlame) homeFlame.classList.add("on");
+    return false;
   }
 
   /* ---------------- 启动 ---------------- */
@@ -1907,7 +1877,6 @@ function hideCard() {
   }
 
   const gateOn = startGate();
-  if (gateOn) syncUnlock();
   if (!gateOn) {
     if (!location.search.includes("nowelcome")) {
       setTimeout(() => afterIntro(), 300);
